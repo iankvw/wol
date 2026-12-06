@@ -1,0 +1,110 @@
+{
+  "C-01": {
+    "method": "POST",
+    "path": "/api/v1/wol",
+    "contentType": "application/json",
+    "body": "{\"targetIp\":\"203.0.113.10\",\"macAddress\":\"AA-BB-CC-DD-EE-FF\",\"port\":\"9\"}",
+    "status": 200,
+    "respContentType": "application/json; charset=utf-8",
+    "success": true,
+    "message": "PC에 신호를 보냈습니다.",
+    "expectSent": true,
+    "expectPort": 9
+  },
+  "C-02": {
+    "method": "POST",
+    "path": "/api/v1/wol",
+    "contentType": "application/json",
+    "body": "{\"targetIp\":\"203.0.113.10\",\"macAddress\":\"AA-BB-CC-DD-EE-FF\",\"port\":9}",
+    "status": 200,
+    "respContentType": "application/json; charset=utf-8",
+    "success": true,
+    "message": "PC에 신호를 보냈습니다.",
+    "expectSent": true,
+    "expectPort": 9
+  },
+  "C-03": {
+    "method": "POST",
+    "path": "/api/v1/wol",
+    "contentType": "application/json",
+    "body": "{\"targetIp\":\"203.0.113.10\",\"macAddress\":\"aabbccddeeff\",\"port\":\"8009\"}",
+    "status": 200,
+    "respContentType": "application/json; charset=utf-8",
+    "success": true,
+    "message": "PC에 신호를 보냈습니다.",
+    "expectSent": true,
+    "expectPort": 8009
+  },
+  "C-04": {
+    "method": "POST",
+    "path": "/api/v1/wol",
+    "contentType": "application/json",
+    "body": "{\"targetIp\":\"myhome.example.net\",\"macAddress\":\"AA:BB:CC:DD:EE:FF\",\"port\":9}",
+    "status": 200,
+    "respContentType": "application/json; charset=utf-8",
+    "success": true,
+    "message": "PC에 신호를 보냈습니다.",
+    "expectSent": true,
+    "expectPort": 9
+  },
+  "C-05": {
+    "method": "POST",
+    "path": "/api/v1/wol",
+    "contentType": "application/json",
+    "body": "{}",
+    "status": 400,
+    "respContentType": "application/json; charset=utf-8",
+    "success": false,
+    "message": "IP 또는 MAC 주소가 누락되었습니다."
+  },
+  "C-06": {
+    "method": "POST",
+    "path": "/api/v1/wol",
+    "contentType": "application/json",
+    "body": "{\"targetIp\":\"203.0.113.10\",\"macAddress\":\"zz\"}",
+    "status": 400,
+    "respContentType": "application/json; charset=utf-8",
+    "success": false,
+    "message": "유효하지 않은 MAC 주소 형식입니다."
+  },
+  "C-11": {
+    "method": "POST",
+    "path": "/api/v1/wol",
+    "contentType": "text/plain",
+    "body": "not json",
+    "status": 400,
+    "respContentType": "application/json; charset=utf-8",
+    "success": false,
+    "message": "IP 또는 MAC 주소가 누락되었습니다."
+  },
+  "C-13": {
+    "method": "POST",
+    "path": "/api/v1/wol",
+    "contentType": "application/json",
+    "body": "{bad",
+    "status": 400,
+    "respContentType": "application/json; charset=utf-8",
+    "success": false,
+    "message": "잘못된 JSON 형식입니다."
+  },
+  "C-14": {
+    "method": "POST",
+    "path": "/api/v1/wol",
+    "contentType": "application/json",
+    "body": "{\"targetIp\":\"192.168.0.1\",\"macAddress\":\"AA:BB:CC:DD:EE:FF\"}",
+    "status": 403,
+    "respContentType": "application/json; charset=utf-8",
+    "success": false,
+    "message": "허용되지 않은 대상 주소입니다."
+  },
+  "C-15": {
+    "method": "POST",
+    "path": "/api/v1/wol",
+    "contentType": "application/json",
+    "body": "{\"targetIp\":\"203.0.113.10\",\"macAddress\":\"AA:BB:CC:DD:EE:FF\",\"port\":\"abc\"}",
+    "status": 400,
+    "respContentType": "application/json; charset=utf-8",
+    "success": false,
+    "message": "유효하지 않은 포트 번호입니다."
+  }
+}
