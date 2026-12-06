@@ -85,10 +85,7 @@ func isValidDomain(domain string) bool {
 	// Reject all-numeric last labels so non-standard IP forms (e.g. 127.1, 2130706433, 010.0.0.1)
 	// cannot fall through to DNS resolvers.
 	last := labels[len(labels)-1]
-	if isAllDigits(last) {
-		return false
-	}
-	return true
+	return !isAllDigits(last)
 }
 
 func isHostLabelChar(c byte) bool {

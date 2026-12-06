@@ -79,6 +79,12 @@ func TestUDPSenderContextCancellation(t *testing.T) {
 	if err == nil {
 		t.Fatalf("expected context deadline error, got nil")
 	}
+
+	preCanceled, cancelNow := context.WithCancel(context.Background())
+	cancelNow()
+	if err := s.Send(preCanceled, dst, make([]byte, 102)); err == nil {
+		t.Fatalf("expected error on pre-cancelled context, got nil")
+	}
 }
 
 func TestUDPSenderRejectsBroadcastWithoutSOBroadcast(t *testing.T) {

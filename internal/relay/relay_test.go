@@ -71,8 +71,11 @@ func TestMACBucketAndGlobalLimiter(t *testing.T) {
 	}
 
 	g := NewGlobalLimiter(2, clk.Now)
-	if !g.Allow() || !g.Allow() {
-		t.Fatalf("initial 2 global tokens should pass")
+	if !g.Allow() {
+		t.Fatalf("1st global token should pass")
+	}
+	if !g.Allow() {
+		t.Fatalf("2nd global token should pass")
 	}
 	if g.Allow() {
 		t.Fatalf("3rd immediate global hit should fail")

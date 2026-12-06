@@ -13,16 +13,22 @@ import (
 	"strings"
 	"time"
 
-	"github.com/iankvw/wol/internal/clientip"
 	"github.com/iankvw/wol/internal/magic"
-	"github.com/iankvw/wol/internal/ratelimit"
 )
+
+// RateLimitPolicy defines a fixed-window rate-limit rule parsed from config.
+type RateLimitPolicy struct {
+	Limit  int
+	Window time.Duration
+}
+
+const defaultTrustedProxiesRaw = "127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"
 
 // BackendConfig holds validated configuration for wol-backend.
 type BackendConfig struct {
 	ListenAddr        string
-	RateLimitShort    ratelimit.Policy
-	RateLimitLong     ratelimit.Policy
+	RateLimitShort    RateLimitPolicy
+	RateLimitLong     RateLimitPolicy
 	RateLimitMaxKeys  int
 	TrustProxyHops    int
 	ClientIPHeader    string
@@ -60,13 +66,18 @@ func LoadBackendConfig(lookup func(string) (string, bool)) (BackendConfig, error
 		lookup = os.LookupEnv
 	}
 
+	defaultProxies, err := parseCIDRList("TRUSTED_PROXIES", defaultTrustedProxiesRaw)
+	if err != nil {
+		return BackendConfig{}, err
+	}
+
 	cfg := BackendConfig{
 		ListenAddr:        ":3000",
-		RateLimitShort:    ratelimit.Policy{Limit: 1, Window: time.Second},
-		RateLimitLong:     ratelimit.Policy{Limit: 20, Window: time.Hour},
+		RateLimitShort:    RateLimitPolicy{Limit: 1, Window: time.Second},
+		RateLimitLong:     RateLimitPolicy{Limit: 20, Window: time.Hour},
 		RateLimitMaxKeys:  100000,
 		TrustProxyHops:    1,
-		TrustedProxies:    clientip.DefaultTrustedPrefixes(),
+		TrustedProxies:    defaultProxies,
 		DNSTimeout:        2 * time.Second,
 		RequestTimeout:    5 * time.Second,
 		MaxConcurrent:     32,
@@ -452,20 +463,20 @@ func validateListenAddr(name, addr string) (uint16, error) {
 	return uint16(n), nil
 }
 
-func parseRateLimitPolicy(name, raw string) (ratelimit.Policy, error) {
+func parseRateLimitPolicy(name, raw string) (RateLimitPolicy, error) {
 	limitStr, durStr, ok := strings.Cut(raw, "/")
 	if !ok {
-		return ratelimit.Policy{}, fmt.Errorf("%s: expected <limit>/<duration>, got %q", name, raw)
+		return RateLimitPolicy{}, fmt.Errorf("%s: expected <limit>/<duration>, got %q", name, raw)
 	}
 	limit, err := parseIntRange(name, strings.TrimSpace(limitStr), 1, 1_000_000)
 	if err != nil {
-		return ratelimit.Policy{}, err
+		return RateLimitPolicy{}, err
 	}
 	d, err := parsePositiveDuration(name, strings.TrimSpace(durStr))
 	if err != nil {
-		return ratelimit.Policy{}, err
+		return RateLimitPolicy{}, err
 	}
-	return ratelimit.Policy{Limit: limit, Window: d}, nil
+	return RateLimitPolicy{Limit: limit, Window: d}, nil
 }
 
 func parseIntRange(name, raw string, minVal, maxVal int) (int, error) {

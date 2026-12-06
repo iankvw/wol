@@ -1,0 +1,10 @@
+.git
+.github
+deploy
+test
+scripts
+*.md
+Makefile
+bin
+dist
+cover.out

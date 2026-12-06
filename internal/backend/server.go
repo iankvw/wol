@@ -17,8 +17,8 @@ import (
 
 // NewHandlerFromConfig wires a Handler and its background rate-limit limiters from cfg.
 func NewHandlerFromConfig(cfg config.BackendConfig, logger *slog.Logger) (*Handler, *ratelimit.Limiter, *ratelimit.Limiter, error) {
-	shortLim := ratelimit.New(cfg.RateLimitShort, time.Now, cfg.RateLimitMaxKeys)
-	longLim := ratelimit.New(cfg.RateLimitLong, time.Now, cfg.RateLimitMaxKeys)
+	shortLim := ratelimit.New(ratelimit.Policy{Limit: cfg.RateLimitShort.Limit, Window: cfg.RateLimitShort.Window}, time.Now, cfg.RateLimitMaxKeys)
+	longLim := ratelimit.New(ratelimit.Policy{Limit: cfg.RateLimitLong.Limit, Window: cfg.RateLimitLong.Window}, time.Now, cfg.RateLimitMaxKeys)
 
 	h, err := NewHandler(Options{
 		ClientIP: clientip.Resolver{
